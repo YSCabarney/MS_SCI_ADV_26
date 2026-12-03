@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Physics of My Move · The Machine Files</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #0b1118;
+  --bg2:   #111822;
+  --bg3:   #18222e;
+  --bg4:   #1e2d3d;
+  --gold:  #e8c56a;
+  --gold2: #f5d98a;
+  --teal:  #38c4b0;
+  --slate: #7a9bb8;
+  --ink:   #e8f0f8;
+  --ink2:  #9ab0c8;
+  --line:  #243040;
+  --red:   #e06060;
+  --green: #4abb80;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans:  'Work Sans', system-ui, sans-serif;
+  --mono:  'IBM Plex Mono', monospace;
+  --a:     #4a9edb;
+  --b:     #c47de8;
+  --c:     #e8884a;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:#f4f7fa;--bg2:#e8edf4;--bg3:#ffffff;--bg4:#dde5ef;
+    --gold:#8a6200;--gold2:#6a4800;--teal:#0a7a6a;--slate:#4a6a8a;
+    --ink:#0b1118;--ink2:#3a5068;--line:#c8d4e0;--red:#c03030;--green:#1a8a50;
+    --a:#1a6aaa;--b:#7a2aaa;--c:#b84a0a;
+  }
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;}
+
+/* NAV */
+nav{
+  position:relative;top:0;z-index:100;
+  background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:0.6rem;
+  padding:0.6rem 1.25rem;
+  overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none;}
+.nav-title{font-family:var(--mono);font-size:0.68rem;color:var(--gold);font-weight:600;flex-shrink:0;}
+.nav-sep{color:var(--line);flex-shrink:0;}
+.nav-link{font-family:var(--mono);font-size:0.62rem;color:var(--slate);text-decoration:none;padding:0.2rem 0.5rem;border-radius:4px;transition:color 0.15s;}
+.nav-link:hover{color:var(--gold);}
+.nav-back{margin-left:auto;font-family:var(--mono);font-size:0.62rem;color:var(--slate);text-decoration:none;padding:0.25rem 0.6rem;border:1px solid var(--line);border-radius:4px;flex-shrink:0;transition:border-color 0.15s,color 0.15s;}
+.nav-back:hover{border-color:var(--gold);color:var(--gold);}
+
+/* HERO */
+.hero{
+  padding:3rem 1.5rem 2rem;border-bottom:1px solid var(--line);
+  max-width:860px;
+}
+.hero-eye{font-family:var(--mono);font-size:0.68rem;color:var(--gold);letter-spacing:0.08em;margin-bottom:0.9rem;}
+.hero h1{font-family:var(--serif);font-size:clamp(2rem,6vw,3.4rem);font-weight:900;line-height:1.05;color:var(--ink);margin-bottom:0.75rem;}
+.hero h1 em{font-style:italic;color:var(--gold);}
+.hero-sub{color:var(--ink2);font-size:1rem;max-width:60ch;margin-bottom:1.5rem;line-height:1.75;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0;}
+.meta-chip{font-family:var(--mono);font-size:0.62rem;color:var(--slate);background:var(--bg3);border:1px solid var(--line);border-radius:20px;padding:0.25rem 0.7rem;}
+.meta-chip.gold{color:var(--gold);border-color:rgba(232,197,106,0.3);background:rgba(232,197,106,0.06);}
+
+/* SECTION WRAPPER */
+.section{
+  max-width:860px;
+  padding:2.5rem 1.5rem;
+  border-bottom:1px solid var(--line);
+}
+.section:last-of-type{border-bottom:none;}
+.section-eye{font-family:var(--mono);font-size:0.65rem;color:var(--teal);letter-spacing:0.1em;margin-bottom:0.6rem;}
+.section h2{font-family:var(--serif);font-size:clamp(1.4rem,4vw,2rem);font-weight:700;color:var(--ink);margin-bottom:1rem;line-height:1.15;}
+
+/* OVERVIEW CARDS */
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;margin-top:1.25rem;}
+.ov-card{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;}
+.ov-label{font-family:var(--mono);font-size:0.6rem;color:var(--slate);margin-bottom:0.3rem;font-weight:600;letter-spacing:0.06em;}
+.ov-val{font-size:0.95rem;color:var(--ink);font-weight:600;}
+.ov-sub{font-size:0.8rem;color:var(--ink2);margin-top:0.15rem;}
+
+/* TOPIC TABLE */
+.topic-table{width:100%;border-collapse:collapse;margin-top:1.25rem;font-size:0.9rem;}
+.topic-table th{
+  background:var(--bg3);color:var(--gold);font-family:var(--mono);font-size:0.63rem;
+  font-weight:600;letter-spacing:0.06em;text-align:left;
+  padding:0.6rem 0.9rem;border-bottom:2px solid var(--line);
+}
+.topic-table td{
+  padding:0.75rem 0.9rem;border-bottom:1px solid var(--line);
+  color:var(--ink);vertical-align:top;
+}
+.topic-table tr:last-child td{border-bottom:none;}
+.topic-table tr:hover td{background:var(--bg2);}
+.sport-badge{
+  font-family:var(--mono);font-size:0.6rem;font-weight:600;
+  padding:0.15rem 0.5rem;border-radius:10px;display:inline-block;margin-bottom:0.3rem;
+}
+.badge-vb{background:rgba(74,158,219,0.15);color:var(--a);border:1px solid rgba(74,158,219,0.3);}
+.badge-sc{background:rgba(74,187,128,0.15);color:var(--green);border:1px solid rgba(74,187,128,0.3);}
+.topic-move{font-weight:600;color:var(--ink);}
+.topic-hint{font-size:0.8rem;color:var(--ink2);margin-top:0.2rem;}
+
+/* REQUIREMENT CARDS */
+.req-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.75rem;margin-top:1.25rem;}
+.req-card{
+  background:var(--bg3);border:1px solid var(--line);border-radius:10px;
+  padding:1.1rem 1.15rem;border-left:3px solid var(--teal);
+}
+.req-card.gold-left{border-left-color:var(--gold);}
+.req-card.red-left{border-left-color:var(--red);}
+.req-card.purple-left{border-left-color:var(--b);}
+.req-card.orange-left{border-left-color:var(--c);}
+.req-n{font-family:var(--mono);font-size:0.68rem;color:var(--teal);font-weight:600;margin-bottom:0.3rem;}
+.req-n.gold{color:var(--gold);}
+.req-n.red{color:var(--red);}
+.req-n.purple{color:var(--b);}
+.req-n.orange{color:var(--c);}
+.req-title{font-weight:700;font-size:0.95rem;color:var(--ink);margin-bottom:0.4rem;}
+.req-body{font-size:0.85rem;color:var(--ink2);line-height:1.6;}
+.req-body strong{color:var(--ink);}
+.req-bullets{margin-top:0.5rem;padding-left:1.1rem;}
+.req-bullets li{font-size:0.83rem;color:var(--ink2);margin-bottom:0.2rem;line-height:1.5;}
+.req-bullets li strong{color:var(--ink);}
+
+/* TOOL CARDS */
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0.75rem;margin-top:1.25rem;}
+.tool-card{
+  background:var(--bg3);border:1px solid var(--line);border-radius:10px;
+  padding:1.1rem 1.15rem;
+}
+.tool-name{font-family:var(--mono);font-size:0.78rem;color:var(--gold);font-weight:600;margin-bottom:0.1rem;}
+.tool-url{font-family:var(--mono);font-size:0.6rem;color:var(--slate);margin-bottom:0.5rem;}
+.tool-url a{color:var(--slate);text-decoration:none;}
+.tool-url a:hover{color:var(--teal);}
+.tool-badge-row{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.6rem;}
+.tool-badge{font-family:var(--mono);font-size:0.55rem;padding:0.15rem 0.5rem;border-radius:8px;font-weight:600;}
+.tb-free{background:rgba(74,187,128,0.15);color:var(--green);border:1px solid rgba(74,187,128,0.3);}
+.tb-noaccount{background:rgba(56,196,176,0.12);color:var(--teal);border:1px solid rgba(56,196,176,0.25);}
+.tb-phone{background:rgba(196,125,232,0.12);color:var(--b);border:1px solid rgba(196,125,232,0.25);}
+.tb-video{background:rgba(232,136,74,0.12);color:var(--c);border:1px solid rgba(232,136,74,0.25);}
+.tb-slides{background:rgba(74,158,219,0.12);color:var(--a);border:1px solid rgba(74,158,219,0.25);}
+.tb-3d{background:rgba(232,197,106,0.12);color:var(--gold);border:1px solid rgba(232,197,106,0.25);}
+.tool-desc{font-size:0.85rem;color:var(--ink2);line-height:1.6;}
+.tool-best{font-size:0.8rem;color:var(--ink2);margin-top:0.5rem;}
+.tool-best strong{color:var(--teal);font-family:var(--mono);font-size:0.68rem;}
+
+/* RUBRIC TABLE */
+.rubric-wrap{margin-top:1.25rem;overflow-x:auto;}
+.rubric-table{width:100%;border-collapse:collapse;font-size:0.85rem;min-width:580px;}
+.rubric-table th{
+  background:var(--bg3);color:var(--gold);font-family:var(--mono);font-size:0.6rem;
+  font-weight:600;letter-spacing:0.06em;text-align:left;
+  padding:0.6rem 0.85rem;border-bottom:2px solid var(--line);
+}
+.rubric-table th.pts{text-align:center;}
+.rubric-table td{
+  padding:0.7rem 0.85rem;border-bottom:1px solid var(--line);
+  color:var(--ink2);vertical-align:top;line-height:1.55;
+}
+.rubric-table td.cat{color:var(--ink);font-weight:600;font-size:0.88rem;white-space:nowrap;}
+.rubric-table td.pts-cell{text-align:center;font-family:var(--mono);font-weight:600;color:var(--gold);font-size:0.9rem;}
+.rubric-table tr:last-child td{border-bottom:none;}
+.rubric-table tr:hover td{background:var(--bg2);}
+.rubric-total{
+  display:flex;justify-content:flex-end;align-items:center;gap:1rem;
+  margin-top:1rem;padding:0.75rem 1rem;
+  background:rgba(232,197,106,0.07);border:1px solid rgba(232,197,106,0.2);
+  border-radius:8px;
+}
+.rubric-total-label{font-family:var(--mono);font-size:0.72rem;color:var(--slate);}
+.rubric-total-pts{font-family:var(--mono);font-size:1.3rem;font-weight:600;color:var(--gold);}
+
+/* TIMELINE */
+.timeline{margin-top:1.25rem;display:flex;flex-direction:column;gap:0.6rem;}
+.tl-row{display:flex;gap:1rem;align-items:flex-start;}
+.tl-day{
+  font-family:var(--mono);font-size:0.65rem;color:var(--gold);font-weight:600;
+  flex-shrink:0;min-width:5.5rem;padding-top:0.1rem;
+}
+.tl-line{flex-shrink:0;display:flex;flex-direction:column;align-items:center;width:1.5rem;}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;}
+.tl-stem{width:1px;background:var(--line);flex:1;min-height:1.5rem;margin-top:3px;}
+.tl-row:last-child .tl-stem{display:none;}
+.tl-content{font-size:0.88rem;color:var(--ink2);padding-bottom:0.5rem;line-height:1.6;}
+.tl-content strong{color:var(--ink);}
+
+/* CALLOUT */
+.callout{
+  background:rgba(56,196,176,0.07);border:1px solid rgba(56,196,176,0.25);
+  border-left:3px solid var(--teal);border-radius:8px;
+  padding:1rem 1.1rem;margin-top:1.25rem;
+  font-size:0.88rem;color:var(--ink2);line-height:1.65;
+}
+.callout strong{color:var(--ink);}
+.callout.gold-call{background:rgba(232,197,106,0.06);border-color:rgba(232,197,106,0.2);border-left-color:var(--gold);}
+
+/* FOOTER */
+footer{
+  max-width:860px;padding:1.5rem;
+  display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;
+  font-family:var(--mono);font-size:0.6rem;color:var(--slate);
+  border-top:1px solid var(--line);
+}
+.footer-back{
+  margin-left:auto;color:var(--gold);text-decoration:none;
+  border:1px solid rgba(232,197,106,0.3);border-radius:4px;
+  padding:0.3rem 0.7rem;transition:background 0.15s;
+}
+.footer-back:hover{background:rgba(232,197,106,0.08);}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-title">THE MACHINE FILES</span>
+  <span class="nav-sep">·</span>
+  <a class="nav-link" href="https://yscabarney.github.io/MS_SCI_ADV_26/machine-files.html">Unit Hub</a>
+  <a class="nav-link" href="https://yscabarney.github.io/MS_SCI_ADV_26/mach-3-how-to-build.html" style="color:var(--teal);border:1px solid rgba(56,196,176,0.3);border-radius:4px;padding:0.2rem 0.6rem;">📋 How-To Guide</a>
+  <a class="nav-back" href="https://yscabarney.github.io/MS_SCI_ADV_26/machine-files.html">← Back to unit</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eye">CASE 10 · TWO-WEEK PROJECT</div>
+  <h1>The Physics of <em>My Move</em></h1>
+  <p class="hero-sub">
+    You've spent weeks learning about forces, motion, velocity, acceleration, simple machines, and mechanical advantage.
+    Now it's time to put it all together — using a sport you already know better than most people ever will.
+    Pick one specific movement from your sport. Break it down. Explain the physics behind it.
+    Present it like you're the expert — because you are.
+  </p>
+  <div class="hero-meta">
+    <span class="meta-chip gold">55 points total</span>
+    <span class="meta-chip">Two weeks</span>
+    <span class="meta-chip">Individual or pair</span>
+    <span class="meta-chip">Virtual presentation over Zoom</span>
+    <span class="meta-chip">Your choice of format</span>
+  </div>
+</div>
+
+<!-- OVERVIEW -->
+<div class="section">
+  <div class="section-eye">THE ASSIGNMENT</div>
+  <h2>What You're Doing</h2>
+  <p style="color:var(--ink2);font-size:0.95rem;line-height:1.75;max-width:62ch;">
+    Choose <strong style="color:var(--ink);">one specific movement</strong> from your sport — a spike, a serve, a corner kick, a throw-in — and become the expert on the physics behind it.
+    Your job is to research it, analyze it through what you've learned in class, and present your findings in whatever format works best for you.
+    Think of yourself as a sports scientist explaining this movement to a coach who wants to understand the physics of why it works the way it does.
+  </p>
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-label">WHO</div>
+      <div class="ov-val">You (or a pair)</div>
+      <div class="ov-sub">Each student gets a unique movement topic</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">WHAT</div>
+      <div class="ov-val">A deep-dive presentation</div>
+      <div class="ov-sub">One movement, fully explained through physics</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">WHEN</div>
+      <div class="ov-val">Presented live on Zoom</div>
+      <div class="ov-sub">End of week 2 — date TBD by Adam</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">HOW LONG</div>
+      <div class="ov-val">5–8 minutes</div>
+      <div class="ov-sub">Plus a few questions from Adam after</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOPIC ASSIGNMENTS -->
+<div class="section">
+  <div class="section-eye">YOUR TOPIC</div>
+  <h2>Movement Assignments</h2>
+  <p style="color:var(--ink2);font-size:0.9rem;margin-bottom:0.5rem;">Each student has a unique movement to analyze. If you have a strong preference for a different movement within your sport, talk to Adam — but clear it first.</p>
+  <table class="topic-table">
+    <thead>
+      <tr>
+        <th>Sport</th>
+        <th>Movement</th>
+        <th>What to look for</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <div class="sport-badge badge-vb">VOLLEYBALL</div>
+          <div class="topic-move">The Overhead Spike</div>
+        </td>
+        <td style="color:var(--ink2);font-size:0.85rem;">From jump to contact — the arm swings like a lever, the hand accelerates through the ball, and force transfers in a fraction of a second.</td>
+        <td style="color:var(--ink2);font-size:0.85rem;">Lever system in the shoulder + elbow + wrist. Where is peak acceleration? What forces act on the ball at contact?</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="sport-badge badge-vb">VOLLEYBALL</div>
+          <div class="topic-move">The Jump Serve</div>
+        </td>
+        <td style="color:var(--ink2);font-size:0.85rem;">A full approach, a jump, and a full-arm swing — the serve has more phases than almost any other volleyball movement.</td>
+        <td style="color:var(--ink2);font-size:0.85rem;">Acceleration through the approach. Gravity during the jump. Force at contact and what determines where the ball goes.</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="sport-badge badge-vb">VOLLEYBALL</div>
+          <div class="topic-move">The Diving Save (Dig)</div>
+        </td>
+        <td style="color:var(--ink2);font-size:0.85rem;">The body decelerates against the floor while the arms redirect the ball — two things happening at once, with opposite forces.</td>
+        <td style="color:var(--ink2);font-size:0.85rem;">What forces stop the player? How does the platform (arms together) act like a simple machine to redirect force? What determines where the ball goes?</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="sport-badge badge-sc">SOCCER</div>
+          <div class="topic-move">The Corner Kick</div>
+        </td>
+        <td style="color:var(--ink2);font-size:0.85rem;">A placed ball, a full run-up, and a curved kick — the leg swings, the foot makes contact, and the ball curves through the air.</td>
+        <td style="color:var(--ink2);font-size:0.85rem;">The kicking leg as a lever. Forces that create curve (spin). Velocity and direction at contact vs. where the ball lands.</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="sport-badge badge-sc">SOCCER</div>
+          <div class="topic-move">The Throw-In</div>
+        </td>
+        <td style="color:var(--ink2);font-size:0.85rem;">Both arms move together in a controlled arc — it's essentially two levers working simultaneously to launch the ball.</td>
+        <td style="color:var(--ink2);font-size:0.85rem;">Two-arm lever system. How does the angle of release affect distance? What forces are acting on the ball in the air?</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="sport-badge badge-sc">SOCCER</div>
+          <div class="topic-move">The Penalty Kick</div>
+        </td>
+        <td style="color:var(--ink2);font-size:0.85rem;">Everything happens in under a second — approach angle, plant foot position, swing speed, and contact point all determine where the ball goes.</td>
+        <td style="color:var(--ink2);font-size:0.85rem;">Acceleration of the leg. Forces at contact. How does contact point (top vs. side vs. center of ball) change the outcome?</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- REQUIREMENTS -->
+<div class="section">
+  <div class="section-eye">WHAT YOUR PRESENTATION MUST COVER</div>
+  <h2>The Five Requirements</h2>
+  <p style="color:var(--ink2);font-size:0.9rem;margin-bottom:0.5rem;">Every presentation must include all five of these. Use them as your outline — they tell you exactly what to research and explain.</p>
+  <div class="req-grid">
+
+    <div class="req-card">
+      <div class="req-n">01 — FORCES</div>
+      <div class="req-title">Identify the Forces</div>
+      <div class="req-body">
+        What forces are acting during this movement? Walk us through <strong>at least two</strong> forces and explain what each one is doing.
+        <ul class="req-bullets">
+          <li>What's pushing, pulling, or resisting?</li>
+          <li>Where does the force start (your body) and where does it end up (the ball)?</li>
+          <li>Is there a point where gravity takes over? When?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="req-card gold-left">
+      <div class="req-n gold">02 — MOTION</div>
+      <div class="req-title">Describe the Motion</div>
+      <div class="req-body">
+        Break the movement into phases and describe what's actually <em>moving</em> at each phase — the athlete, the body part, the ball.
+        <ul class="req-bullets">
+          <li>What direction is each thing moving?</li>
+          <li>Where is speed increasing (acceleration)?</li>
+          <li>Where is speed decreasing (deceleration)?</li>
+          <li>What is the velocity at the most important moment?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="req-card purple-left">
+      <div class="req-n purple">03 — SIMPLE MACHINES IN THE BODY</div>
+      <div class="req-title">Find the Lever</div>
+      <div class="req-body">
+        Your body uses simple machines — especially <strong>levers</strong> — in almost every athletic movement. Find at least one.
+        <ul class="req-bullets">
+          <li>Which body part is the lever arm?</li>
+          <li>Where is the fulcrum (the joint)?</li>
+          <li>What is the effort force? What is the load?</li>
+          <li>Does a longer lever arm help or hurt this movement?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="req-card orange-left">
+      <div class="req-n orange">04 — REAL-WORLD CONNECTION</div>
+      <div class="req-title">Why Does This Matter?</div>
+      <div class="req-body">
+        This is the "so what." You understand the physics — now explain how that knowledge makes you a <strong>better athlete or coach</strong>.
+        <ul class="req-bullets">
+          <li>What would you tell a younger player about this movement based on what you learned?</li>
+          <li>What do coaches already instinctively know about this — and what's the physics reason behind it?</li>
+          <li>Is there anything surprising you learned that changed how you think about the movement?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="req-card red-left">
+      <div class="req-n red">05 — VISUALS</div>
+      <div class="req-title">Show, Don't Just Tell</div>
+      <div class="req-body">
+        Your presentation must include <strong>visuals that explain the physics</strong> — not just pictures of the sport.
+        <ul class="req-bullets">
+          <li>A diagram or annotated image showing forces (arrows are great)</li>
+          <li>A slow-motion frame breakdown, labeled photo, or illustrated panel</li>
+          <li>Any chart, graph, or labeled diagram that makes the physics clearer</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="callout gold-call" style="margin-top:1rem;">
+    💡 <strong>Bonus depth:</strong> Want to go further? Calculate something — the actual mechanical advantage of your lever, or the approximate velocity of the ball at contact using real data you find. Up to 5 extra points for going beyond the five requirements in a meaningful way.
+  </div>
+</div>
+
+<!-- FORMAT / TOOLS -->
+<div class="section">
+  <div class="section-eye">HOW TO PRESENT IT</div>
+  <h2>Pick Your Format</h2>
+  <p style="color:var(--ink2);font-size:0.9rem;margin-bottom:0.25rem;">You'll present live on Zoom and share your screen. Pick the tool that fits how you think and work. All of these are <strong style="color:var(--green);">100% free</strong> — no payment, no premium plan needed for what you're doing here.</p>
+
+  <div class="tool-grid">
+
+    <div class="tool-card">
+      <div class="tool-name">Canva</div>
+      <div class="tool-url"><a href="https://canva.com" target="_blank" rel="noopener">canva.com</a></div>
+      <div class="tool-badge-row">
+        <span class="tool-badge tb-free">FREE</span>
+        <span class="tool-badge tb-slides">SLIDES</span>
+        <span class="tool-badge tb-phone">PHONE OK</span>
+      </div>
+      <div class="tool-desc">
+        Design tool that makes it easy to build beautiful slide presentations with photos, diagrams, text, and your own drawings. Sign up free with your school email. Huge library of templates, icons, and sports images to work with. Easy to add arrows and labels directly onto photos to show forces.
+      </div>
+      <div class="tool-best"><strong>Best for:</strong> Students who want their presentation to look polished and visual without spending a lot of time on design basics.</div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-name">Pixton</div>
+      <div class="tool-url"><a href="https://pixton.com" target="_blank" rel="noopener">pixton.com</a></div>
+      <div class="tool-badge-row">
+        <span class="tool-badge tb-free">FREE TIER</span>
+        <span class="tool-badge tb-slides">COMIC</span>
+      </div>
+      <div class="tool-desc">
+        A comic-strip and graphic novel creator designed for students. Build a panel-by-panel story of your movement with illustrated characters, speech bubbles, and scene backgrounds. The free version gives you enough to build a solid multi-panel comic. Great for storytelling your physics in a creative way.
+      </div>
+      <div class="tool-best"><strong>Best for:</strong> Students who want to tell the story of the movement frame by frame — almost like a physics storyboard.</div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-name">CapCut</div>
+      <div class="tool-url"><a href="https://capcut.com" target="_blank" rel="noopener">capcut.com</a></div>
+      <div class="tool-badge-row">
+        <span class="tool-badge tb-free">FREE</span>
+        <span class="tool-badge tb-video">VIDEO</span>
+        <span class="tool-badge tb-phone">PHONE OK</span>
+      </div>
+      <div class="tool-desc">
+        Free video editor that works in a browser or on your phone. You can record yourself explaining the movement, add slow-motion clips from YouTube (look for "slow motion volleyball spike" etc.), add text labels and arrows over the video, and add your voiceover. No watermark on free exports.
+      </div>
+      <div class="tool-best"><strong>Best for:</strong> Students who want to do a video breakdown — like a sports commentary or coach's film session — with clips and narration.</div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-name">iMovie</div>
+      <div class="tool-url">On your iPhone or Mac — already installed</div>
+      <div class="tool-badge-row">
+        <span class="tool-badge tb-free">FREE</span>
+        <span class="tool-badge tb-video">VIDEO</span>
+        <span class="tool-badge tb-phone">PHONE OK</span>
+      </div>
+      <div class="tool-desc">
+        Apple's free video editor, already on your iPhone. Record yourself explaining the physics, combine clips, add text titles, and export a clean video. If you have game footage on your phone, you can drop it right in and narrate over it. Simple timeline editor — not complicated to use.
+      </div>
+      <div class="tool-best"><strong>Best for:</strong> iPhone users who have game footage on their phone and want to narrate their own clips with physics annotations.</div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-name">TinkerCAD</div>
+      <div class="tool-url"><a href="https://tinkercad.com" target="_blank" rel="noopener">tinkercad.com</a></div>
+      <div class="tool-badge-row">
+        <span class="tool-badge tb-free">FREE</span>
+        <span class="tool-badge tb-3d">3D MODEL</span>
+      </div>
+      <div class="tool-desc">
+        Free browser-based 3D design tool from Autodesk. You can build a 3D model of a lever arm, a joint, or a simplified version of the body part involved in your movement. Label the parts (fulcrum, effort, load) and walk through the mechanical advantage. No experience needed — the tutorial is built in.
+      </div>
+      <div class="tool-best"><strong>Best for:</strong> Students who want to get hands-on with the lever/simple machine part of the assignment and show it in 3D rather than just describe it.</div>
+    </div>
+
+  </div>
+
+  <div class="callout" style="margin-top:1rem;">
+    You can also <strong>mix formats</strong> — use Canva for most of it but embed a short video clip, for example. As long as you can share your screen on Zoom and walk us through it, the format is up to you. If you have another tool in mind, just run it by Adam first.
+  </div>
+
+  <div class="callout gold-call" style="margin-top:0.75rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <div>
+      <strong>Need step-by-step instructions?</strong> The How-To Guide walks you through every phase of this project — from your first YouTube search all the way through presenting on Zoom — with specific steps for each tool.
+    </div>
+    <a href="https://yscabarney.github.io/MS_SCI_ADV_26/mach-3-how-to-build.html"
+       style="font-family:var(--mono);font-size:0.72rem;font-weight:600;color:var(--gold);
+              border:1px solid rgba(232,197,106,0.4);border-radius:6px;
+              padding:0.4rem 0.9rem;text-decoration:none;white-space:nowrap;
+              background:rgba(232,197,106,0.07);">
+      📋 Open How-To Guide →
+    </a>
+  </div>
+</div>
+
+<!-- RUBRIC -->
+<div class="section">
+  <div class="section-eye">HOW YOU'LL BE GRADED</div>
+  <h2>Rubric — 55 Points</h2>
+  <div class="rubric-wrap">
+    <table class="rubric-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>What "full credit" looks like</th>
+          <th class="pts">Pts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cat">Forces identified &amp; explained</td>
+          <td>At least two forces are correctly named and explained. You describe what each force is doing during the movement — not just that it exists. Direction and magnitude (bigger/smaller, more/less) are addressed.</td>
+          <td class="pts-cell">10</td>
+        </tr>
+        <tr>
+          <td class="cat">Motion described (velocity &amp; acceleration)</td>
+          <td>The movement is broken into phases. You describe where speed is increasing and where it's decreasing, and you correctly use the terms velocity and acceleration (not just "fast" and "slow").</td>
+          <td class="pts-cell">10</td>
+        </tr>
+        <tr>
+          <td class="cat">Simple machine in the body</td>
+          <td>At least one lever is correctly identified — you name the fulcrum (joint), the effort force, and the load. You explain how mechanical advantage connects to this movement. Doesn't have to be a calculation — conceptual explanation counts.</td>
+          <td class="pts-cell">10</td>
+        </tr>
+        <tr>
+          <td class="cat">Real-world connection</td>
+          <td>You connect the physics to actual athletic performance. This isn't just "forces make the ball go" — it's something specific and useful: how knowing the physics helps a player or coach, something surprising you learned, or a technique detail that now makes physical sense.</td>
+          <td class="pts-cell">10</td>
+        </tr>
+        <tr>
+          <td class="cat">Visuals &amp; presentation quality</td>
+          <td>Your presentation includes at least one labeled diagram or annotated image showing forces or the lever system. The overall presentation is easy to follow — a stranger who knows some physics could understand your movement from watching it.</td>
+          <td class="pts-cell">10</td>
+        </tr>
+        <tr>
+          <td class="cat">Live presentation</td>
+          <td>You present live on Zoom, stay on topic, and can answer at least one follow-up question from Adam. You don't just read from your slides — you explain things in your own words.</td>
+          <td class="pts-cell">5</td>
+        </tr>
+        <tr>
+          <td class="cat" style="color:var(--gold);">Bonus: Goes beyond</td>
+          <td style="color:var(--ink2);">Optional. You calculate something real — the mechanical advantage of a joint lever, the approximate velocity of the ball at contact using data you found, or any other quantitative analysis that goes deeper than the five requirements.</td>
+          <td class="pts-cell" style="color:var(--gold);">+5</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="rubric-total">
+    <span class="rubric-total-label">TOTAL (without bonus)</span>
+    <span class="rubric-total-pts">55 pts</span>
+  </div>
+
+  <div class="callout" style="margin-top:1rem;">
+    <strong>Partial credit is always possible.</strong> If you hit 3 out of 4 bullet points in a category, you're getting most of the points. The goal isn't perfection — it's showing that you actually understand the physics behind your movement.
+  </div>
+</div>
+
+<!-- TIMELINE -->
+<div class="section">
+  <div class="section-eye">TWO-WEEK PLAN</div>
+  <h2>How to Use Your Time</h2>
+  <p style="color:var(--ink2);font-size:0.9rem;margin-bottom:0.5rem;">There's no daily assignment being collected — you manage your own time. Here's a suggested breakdown to keep you on track.</p>
+
+  <div class="timeline">
+    <div class="tl-row">
+      <div class="tl-day">DAYS 1–2</div>
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-stem"></div></div>
+      <div class="tl-content"><strong>Research your movement.</strong> Find slow-motion video of your movement on YouTube. Watch it several times. Look up: what forces are involved, how do coaches describe the technique, is there sports science written about it? Start a notes doc — just jot down what you're finding.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-day">DAYS 3–4</div>
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-stem"></div></div>
+      <div class="tl-content"><strong>Map the physics.</strong> Go through your notes and match what you found to the class concepts — forces, velocity, acceleration, levers. Where does each one show up? This is the hardest part of the project. Take your time here — it's also the part worth the most points.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-day">DAYS 5–8</div>
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-stem"></div></div>
+      <div class="tl-content"><strong>Build your presentation.</strong> Open your chosen tool and start building. Lead with visuals — a good diagram or annotated image does more work than a paragraph of text. Use the five requirements as your five main sections.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-day">DAYS 9–10</div>
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-stem"></div></div>
+      <div class="tl-content"><strong>Practice and present.</strong> Run through your presentation at least once out loud before the real thing. Time yourself — 5–8 minutes is the target. Present live on Zoom on the date Adam schedules.</div>
+    </div>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div class="section">
+  <div class="section-eye">ADVICE</div>
+  <h2>A Few Things That Will Help</h2>
+
+  <div class="req-grid">
+    <div class="req-card">
+      <div class="req-n">RESEARCH TIP</div>
+      <div class="req-title">Start with YouTube, not Google</div>
+      <div class="req-body">Search "slow motion [your movement]" on YouTube. Watching the physics happen at 0.25× speed is worth ten articles. Once you can see it, you can describe it. Then use Google to find the vocabulary that matches what you're seeing.</div>
+    </div>
+    <div class="req-card gold-left">
+      <div class="req-n gold">PHYSICS TIP</div>
+      <div class="req-title">Every joint is a fulcrum</div>
+      <div class="req-body">Your shoulder, elbow, wrist, hip, and knee are all fulcrums. The bones attached to them are lever arms. When you're looking for a simple machine in your movement, start at a joint and work outward from there.</div>
+    </div>
+    <div class="req-card purple-left">
+      <div class="req-n purple">PRESENTATION TIP</div>
+      <div class="req-title">Annotate a photo</div>
+      <div class="req-body">Find a good action photo of your movement. Drop it into Canva or Google Slides. Draw arrows to show forces. Label the lever. That one annotated image — if it's done well — covers requirements 03 and 05 at the same time.</div>
+    </div>
+    <div class="req-card orange-left">
+      <div class="req-n orange">REAL-WORLD TIP</div>
+      <div class="req-title">Think like a coach</div>
+      <div class="req-body">The best real-world connection isn't "physics is used in sports." It's something specific: "A longer follow-through on the spike increases the time force is applied to the ball, so the ball leaves faster — that's why coaches always say to follow through." That's the kind of thing that gets full credit.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>The Machine Files · Case 10 · 8th Grade Physical Science · YSC Academy</span>
+  <a class="footer-back" href="https://yscabarney.github.io/MS_SCI_ADV_26/machine-files.html">← Unit Hub</a>
+</footer>
+
+</body>
+</html>

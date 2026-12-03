@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Build Your Project · The Machine Files</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b1118;--bg2:#111822;--bg3:#18222e;--bg4:#1e2d3d;
+  --gold:#e8c56a;--gold2:#f5d98a;--teal:#38c4b0;--slate:#7a9bb8;
+  --ink:#e8f0f8;--ink2:#9ab0c8;--line:#243040;
+  --red:#e06060;--green:#4abb80;
+  --serif:'Fraunces',Georgia,serif;--sans:'Work Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',monospace;
+  --a:#4a9edb;--b:#c47de8;--c:#e8884a;
+}
+@media(prefers-color-scheme:light){
+  :root{
+    --bg:#f4f7fa;--bg2:#e8edf4;--bg3:#ffffff;--bg4:#dde5ef;
+    --gold:#8a6200;--gold2:#6a4800;--teal:#0a7a6a;--slate:#4a6a8a;
+    --ink:#0b1118;--ink2:#3a5068;--line:#c8d4e0;--red:#c03030;--green:#1a8a50;
+    --a:#1a6aaa;--b:#7a2aaa;--c:#b84a0a;
+  }
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;}
+
+/* NAV */
+nav{
+  position:relative;top:0;z-index:100;
+  background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:0.6rem;
+  padding:0.6rem 1.25rem;overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none;}
+.nav-title{font-family:var(--mono);font-size:0.68rem;color:var(--gold);font-weight:600;flex-shrink:0;}
+.nav-sep{color:var(--line);flex-shrink:0;}
+.nav-link{font-family:var(--mono);font-size:0.62rem;color:var(--slate);text-decoration:none;padding:0.2rem 0.5rem;border-radius:4px;transition:color 0.15s;}
+.nav-link:hover{color:var(--gold);}
+.nav-back{margin-left:auto;font-family:var(--mono);font-size:0.62rem;color:var(--slate);text-decoration:none;padding:0.25rem 0.6rem;border:1px solid var(--line);border-radius:4px;flex-shrink:0;transition:border-color 0.15s,color 0.15s;}
+.nav-back:hover{border-color:var(--gold);color:var(--gold);}
+
+/* JUMP MENU */
+.jump-bar{
+  background:var(--bg2);border-bottom:1px solid var(--line);
+  padding:0.6rem 1.25rem;display:flex;gap:0.5rem;flex-wrap:wrap;
+}
+.jump-btn{
+  font-family:var(--mono);font-size:0.6rem;color:var(--slate);
+  background:var(--bg3);border:1px solid var(--line);border-radius:20px;
+  padding:0.25rem 0.75rem;text-decoration:none;transition:color 0.15s,border-color 0.15s;
+  flex-shrink:0;
+}
+.jump-btn:hover{color:var(--gold);border-color:rgba(232,197,106,0.4);}
+
+/* HERO */
+.hero{padding:2.5rem 1.5rem 1.75rem;border-bottom:1px solid var(--line);max-width:860px;}
+.hero-eye{font-family:var(--mono);font-size:0.68rem;color:var(--gold);letter-spacing:0.08em;margin-bottom:0.9rem;}
+.hero h1{font-family:var(--serif);font-size:clamp(1.8rem,5vw,3rem);font-weight:900;line-height:1.1;color:var(--ink);margin-bottom:0.75rem;}
+.hero h1 em{font-style:italic;color:var(--gold);}
+.hero-sub{color:var(--ink2);font-size:0.95rem;max-width:60ch;line-height:1.75;}
+
+/* SECTION */
+.section{max-width:860px;padding:2.25rem 1.5rem;border-bottom:1px solid var(--line);}
+.section:last-of-type{border-bottom:none;}
+.section-eye{font-family:var(--mono);font-size:0.65rem;color:var(--teal);letter-spacing:0.1em;margin-bottom:0.5rem;}
+.section h2{font-family:var(--serif);font-size:clamp(1.3rem,3.5vw,1.9rem);font-weight:700;color:var(--ink);margin-bottom:1rem;line-height:1.15;}
+
+/* STEP BLOCKS */
+.steps{display:flex;flex-direction:column;gap:0;}
+.step{display:flex;gap:1.1rem;align-items:flex-start;padding:1.1rem 0;border-bottom:1px solid var(--line);}
+.step:last-child{border-bottom:none;}
+.step-num{
+  font-family:var(--mono);font-size:1rem;font-weight:600;color:var(--gold);
+  flex-shrink:0;min-width:2rem;line-height:1.3;padding-top:0.1rem;
+}
+.step-body{flex:1;}
+.step-title{font-weight:700;font-size:0.97rem;color:var(--ink);margin-bottom:0.3rem;}
+.step-desc{font-size:0.88rem;color:var(--ink2);line-height:1.65;}
+.step-desc strong{color:var(--ink);}
+.step-desc a{color:var(--teal);text-decoration:none;}
+.step-desc a:hover{text-decoration:underline;}
+.step-tip{
+  margin-top:0.5rem;padding:0.5rem 0.75rem;
+  background:rgba(56,196,176,0.07);border-left:2px solid var(--teal);border-radius:0 6px 6px 0;
+  font-size:0.82rem;color:var(--teal);line-height:1.55;
+}
+.step-tip strong{color:var(--teal);}
+.step-example{
+  margin-top:0.5rem;padding:0.5rem 0.75rem;
+  background:rgba(232,197,106,0.06);border-left:2px solid var(--gold);border-radius:0 6px 6px 0;
+  font-size:0.82rem;color:var(--ink2);line-height:1.55;font-style:italic;
+}
+.step-example strong{color:var(--gold);font-style:normal;}
+
+/* TOOL SECTION */
+.tool-section{
+  background:var(--bg3);border:1px solid var(--line);border-radius:12px;
+  margin-top:1.25rem;overflow:hidden;
+}
+.tool-header{
+  padding:1rem 1.25rem;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:1rem;cursor:pointer;
+  user-select:none;
+}
+.tool-header:hover{background:var(--bg2);}
+.tool-header-name{font-family:var(--mono);font-size:0.85rem;color:var(--gold);font-weight:600;}
+.tool-header-url{font-family:var(--mono);font-size:0.62rem;color:var(--slate);margin-left:0.25rem;}
+.tool-header-url a{color:var(--slate);text-decoration:none;}
+.tool-chevron{margin-left:auto;font-size:0.75rem;color:var(--slate);transition:transform 0.2s;flex-shrink:0;}
+.tool-chevron.open{transform:rotate(180deg);}
+.tool-steps{padding:1.1rem 1.25rem;display:none;}
+.tool-steps.open{display:block;}
+.tool-step{display:flex;gap:0.85rem;padding:0.75rem 0;border-bottom:1px solid var(--line);align-items:flex-start;}
+.tool-step:last-child{border-bottom:none;}
+.tool-step-n{
+  font-family:var(--mono);font-size:0.72rem;font-weight:600;color:var(--teal);
+  flex-shrink:0;min-width:1.6rem;line-height:1.4;padding-top:0.1rem;
+}
+.tool-step-body{font-size:0.86rem;color:var(--ink2);line-height:1.6;}
+.tool-step-body strong{color:var(--ink);}
+.tool-step-body a{color:var(--teal);text-decoration:none;}
+.tool-step-body a:hover{text-decoration:underline;}
+.tool-note{
+  margin-top:0.4rem;font-size:0.8rem;
+  padding:0.4rem 0.65rem;background:rgba(232,197,106,0.06);
+  border-left:2px solid rgba(232,197,106,0.4);border-radius:0 4px 4px 0;
+  color:var(--ink2);line-height:1.5;
+}
+.tool-note strong{color:var(--gold);}
+
+/* SEARCH TABLE */
+.search-table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:0.86rem;}
+.search-table th{
+  background:var(--bg3);color:var(--gold);font-family:var(--mono);font-size:0.6rem;
+  font-weight:600;letter-spacing:0.06em;text-align:left;
+  padding:0.55rem 0.85rem;border-bottom:2px solid var(--line);
+}
+.search-table td{padding:0.65rem 0.85rem;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top;}
+.search-table tr:last-child td{border-bottom:none;}
+.search-table td:first-child{color:var(--ink);font-weight:600;font-size:0.82rem;white-space:nowrap;}
+.search-table code{font-family:var(--mono);font-size:0.78rem;background:var(--bg4);padding:0.1rem 0.4rem;border-radius:4px;color:var(--teal);}
+
+/* CALLOUT */
+.callout{
+  background:rgba(56,196,176,0.07);border:1px solid rgba(56,196,176,0.25);
+  border-left:3px solid var(--teal);border-radius:8px;
+  padding:1rem 1.1rem;margin-top:1.25rem;
+  font-size:0.88rem;color:var(--ink2);line-height:1.65;
+}
+.callout strong{color:var(--ink);}
+.callout.gold-call{background:rgba(232,197,106,0.06);border-color:rgba(232,197,106,0.2);border-left-color:var(--gold);}
+
+/* FOOTER */
+footer{
+  max-width:860px;padding:1.5rem;
+  display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;
+  font-family:var(--mono);font-size:0.6rem;color:var(--slate);
+  border-top:1px solid var(--line);
+}
+.footer-back{
+  margin-left:auto;color:var(--gold);text-decoration:none;
+  border:1px solid rgba(232,197,106,0.3);border-radius:4px;
+  padding:0.3rem 0.7rem;transition:background 0.15s;
+}
+.footer-back:hover{background:rgba(232,197,106,0.08);}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-title">THE MACHINE FILES</span>
+  <span class="nav-sep">·</span>
+  <a class="nav-link" href="https://yscabarney.github.io/MS_SCI_ADV_26/machine-files.html">Unit Hub</a>
+  <span class="nav-sep">·</span>
+  <a class="nav-link" href="https://yscabarney.github.io/MS_SCI_ADV_26/mach-3-physics-of-my-move.html">Assignment &amp; Rubric</a>
+  <a class="nav-back" href="https://yscabarney.github.io/MS_SCI_ADV_26/machine-files.html">← Back to unit</a>
+</nav>
+
+<div class="jump-bar">
+  <span style="font-family:var(--mono);font-size:0.6rem;color:var(--slate);padding:0.25rem 0;flex-shrink:0;">Jump to:</span>
+  <a class="jump-btn" href="#research">Step 1 — Research</a>
+  <a class="jump-btn" href="#physics">Step 2 — Physics</a>
+  <a class="jump-btn" href="#build">Step 3 — Build</a>
+  <a class="jump-btn" href="#canva">Canva</a>
+  <a class="jump-btn" href="#pixton">Pixton</a>
+  <a class="jump-btn" href="#capcut">CapCut</a>
+  <a class="jump-btn" href="#imovie">iMovie</a>
+  <a class="jump-btn" href="#tinkercad">TinkerCAD</a>
+  <a class="jump-btn" href="#present">Step 4 — Present</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eye">CASE 10 · HOW-TO GUIDE</div>
+  <h1>How to Build<br><em>Your Project</em></h1>
+  <p class="hero-sub">
+    This page walks you through every step — from your first research search all the way to your live Zoom presentation.
+    Read through it once before you start. Then come back and use each section as a checklist as you go.
+  </p>
+</div>
+
+<!-- PHASE 1 — RESEARCH -->
+<div class="section" id="research">
+  <div class="section-eye">PHASE 1 OF 4</div>
+  <h2>Research Your Movement</h2>
+  <p style="color:var(--ink2);font-size:0.9rem;margin-bottom:1rem;">Before you open any tool, you need raw material — video footage, sports science facts, and your own observations. Here's exactly how to get it.</p>
+
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Watch your movement in slow motion</div>
+        <div class="step-desc">
+          Go to <a href="https://youtube.com" target="_blank" rel="noopener">YouTube</a> and search for your movement in slow motion. Use these exact search phrases:
+        </div>
+        <table class="search-table" style="margin-top:0.75rem;">
+          <thead><tr><th>Your movement</th><th>Search this on YouTube</th></tr></thead>
+          <tbody>
+            <tr><td>Overhead Spike</td><td><code>volleyball spike slow motion biomechanics</code></td></tr>
+            <tr><td>Jump Serve</td><td><code>volleyball jump serve slow motion technique</code></td></tr>
+            <tr><td>Diving Save / Dig</td><td><code>volleyball dig slow motion libero</code></td></tr>
+            <tr><td>Corner Kick</td><td><code>soccer corner kick slow motion curve</code></td></tr>
+            <tr><td>Throw-In</td><td><code>soccer throw in slow motion technique</code></td></tr>
+            <tr><td>Penalty Kick</td><td><code>penalty kick slow motion biomechanics</code></td></tr>
+          </tbody>
+        </table>
+        <div class="step-tip">Watch it at least 3 times. First watch: just take it in. Second watch: pause it at the moment of contact and look at the body position. Third watch: focus on one body part — the arm, the leg, the foot — and trace exactly how it moves.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Take notes while you watch</div>
+        <div class="step-desc">
+          Open a Google Doc or the Notes app on your phone and jot down what you see as you watch. Don't worry about physics vocabulary yet — just describe what's happening in plain words. Answer these questions:
+          <ul style="margin-top:0.5rem;padding-left:1.2rem;color:var(--ink2);">
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;">What parts of the body are moving, and in what order?</li>
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;">Where does the movement seem to speed up the most?</li>
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;">What is the athlete's body doing right at the moment of contact with the ball?</li>
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;">What happens to the ball immediately after contact — direction, speed, spin?</li>
+            <li style="font-size:0.86rem;">Which joints are bending or rotating? (shoulder, elbow, wrist, hip, knee, ankle?)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Search for the sports science</div>
+        <div class="step-desc">
+          Now go to Google and search for the physics or biomechanics behind your movement. Use these search phrases to find good articles:
+        </div>
+        <table class="search-table" style="margin-top:0.75rem;">
+          <thead><tr><th>What you're looking for</th><th>Search phrase</th></tr></thead>
+          <tbody>
+            <tr><td>Forces in your movement</td><td><code>biomechanics of [your movement] forces</code></td></tr>
+            <tr><td>How the body acts as a lever</td><td><code>[your movement] lever arm joint physics</code></td></tr>
+            <tr><td>Velocity and speed data</td><td><code>how fast is a volleyball spike mph</code> or <code>penalty kick ball speed mph</code></td></tr>
+            <tr><td>Coach technique advice</td><td><code>how to improve [your movement] technique</code></td></tr>
+          </tbody>
+        </table>
+        <div class="step-tip"><strong>Good sources to look for:</strong> University sports science departments, coaching websites (USA Volleyball, US Soccer), and sports medicine sites. Wikipedia is a fine starting point — just follow its sources for more detail.</div>
+        <div class="step-example"><strong>Example:</strong> Searching "volleyball spike biomechanics forces" will get you articles that describe the shoulder rotation, elbow extension, and wrist snap in terms of force and velocity — which is exactly what you need.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Save one good image of your movement</div>
+        <div class="step-desc">
+          Find a clear action photo of your movement — ideally one where you can see the full body in position. You'll use this as the base for your labeled force diagram later. <strong>Right-click → Save image as</strong> to your Downloads folder, or screenshot it on your phone.
+        </div>
+        <div class="step-tip">Look for images on <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> (free, high quality) or search Google Images and filter by "Creative Commons licenses" under Tools → Usage Rights.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PHASE 2 — PHYSICS -->
+<div class="section" id="physics">
+  <div class="section-eye">PHASE 2 OF 4</div>
+  <h2>Map the Physics</h2>
+  <p style="color:var(--ink2);font-size:0.9rem;margin-bottom:1rem;">This is the most important phase — connecting what you observed to the class concepts. Work through each of the five requirements one at a time.</p>
+
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Identify the forces (Requirement 01)</div>
+        <div class="step-desc">
+          Go through your notes and your research. For each force, write down:
+          <ul style="margin-top:0.5rem;padding-left:1.2rem;color:var(--ink2);">
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;"><strong style="color:var(--ink);">Name of the force</strong> — muscle force, gravity, friction, normal force, air resistance</li>
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;"><strong style="color:var(--ink);">Direction</strong> — which way is it pointing? (up, down, forward, into the ball?)</li>
+            <li style="font-size:0.86rem;"><strong style="color:var(--ink);">Effect</strong> — what does this force do to the movement or the ball?</li>
+          </ul>
+        </div>
+        <div class="step-example"><strong>Example for a volleyball spike:</strong> The muscle force from the shoulder drives the arm forward and down. Gravity pulls the ball down after contact. Air resistance slows the ball slightly as it travels. The normal force from the floor pushes up on the jumping athlete.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Break the movement into phases (Requirement 02)</div>
+        <div class="step-desc">
+          Most sports movements have 3–4 clear phases. For each phase, write one sentence describing what's happening with speed (speeding up, slowing down, constant).
+        </div>
+        <table class="search-table" style="margin-top:0.75rem;">
+          <thead><tr><th>Phase example</th><th>What to describe</th></tr></thead>
+          <tbody>
+            <tr><td>Wind-up / approach</td><td>Athlete accelerates toward the ball or position</td></tr>
+            <tr><td>Contact</td><td>Peak velocity — maximum acceleration in the arm/leg</td></tr>
+            <tr><td>Follow-through</td><td>Deceleration — the body slows down after releasing force</td></tr>
+            <tr><td>Ball in air</td><td>Gravity takes over; ball decelerates vertically</td></tr>
+          </tbody>
+        </table>
+        <div class="step-tip">Use the word <strong>velocity</strong> (speed with a direction) instead of just "speed." Use <strong>acceleration</strong> for speeding up and <strong>deceleration</strong> for slowing down. That's the vocabulary that earns full credit.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Find the lever in the body (Requirement 03)</div>
+        <div class="step-desc">
+          Pick one joint in your movement. That joint is the <strong>fulcrum</strong>. The bone(s) attached to it are the <strong>lever arm</strong>. Write down:
+          <ul style="margin-top:0.5rem;padding-left:1.2rem;color:var(--ink2);">
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;"><strong style="color:var(--ink);">Fulcrum:</strong> Which joint? (shoulder, elbow, wrist, hip, knee, ankle)</li>
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;"><strong style="color:var(--ink);">Effort force:</strong> Where is the muscle pulling? (usually above or near the joint)</li>
+            <li style="font-size:0.86rem;"><strong style="color:var(--ink);">Load:</strong> What is the lever moving? (the hand that hits the ball, the foot that kicks)</li>
+          </ul>
+        </div>
+        <div class="step-example"><strong>Example:</strong> In a volleyball spike, the <strong>shoulder joint is the fulcrum</strong>. The muscles of the rotator cuff and chest (pectorals) are the <strong>effort force</strong>, pulling the upper arm forward. The arm itself — from shoulder to hand — is the <strong>lever arm</strong>, and the <strong>load</strong> is the ball at the end of the swing.</div>
+        <div class="step-tip">You don't have to calculate mechanical advantage unless you want the bonus. Just identify and explain the parts — that's full credit for Requirement 03.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Write your real-world connection (Requirement 04)</div>
+        <div class="step-desc">
+          This is your "so what" moment. Write 3–5 sentences answering this question:
+          <em style="color:var(--gold);display:block;margin:0.5rem 0;">"Now that I understand the physics of this movement, what would I tell a younger player — or a coach — that they might not know?"</em>
+          Think about: what technique detail now makes physical sense? Is there something coaches always say ("follow through," "plant your foot," "snap your wrist") that has a physics reason behind it?
+        </div>
+        <div class="step-example"><strong>Example:</strong> "Coaches always say to 'follow through' on a spike — and physics explains why. Following through means the arm is still accelerating when it hits the ball, so more force transfers into the ball. If you stop your arm at contact, you lose speed. The longer the follow-through, the longer the force is applied, and the faster the ball goes."</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">Sketch your force diagram (Requirement 05)</div>
+        <div class="step-desc">
+          On paper or in your notes app, sketch your movement at the moment of contact. Draw arrows showing:
+          <ul style="margin-top:0.5rem;padding-left:1.2rem;color:var(--ink2);">
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;">The main force from the athlete (direction it pushes the ball)</li>
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;">Gravity (always pointing straight down)</li>
+            <li style="font-size:0.86rem;">Any other force you identified</li>
+          </ul>
+          Label each arrow with the force name. This sketch is your plan — you'll recreate it digitally in your chosen tool.
+        </div>
+        <div class="step-tip">Arrows going in the direction of the force. Longer arrow = bigger force. That's all a force diagram needs to be to earn full credit.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PHASE 3 — BUILD -->
+<div class="section" id="build">
+  <div class="section-eye">PHASE 3 OF 4</div>
+  <h2>Build Your Presentation</h2>
+  <p style="color:var(--ink2);font-size:0.9rem;margin-bottom:0.5rem;">Click your chosen tool below to see step-by-step instructions for building your project in it. Each section is collapsed — click the tool name to expand it.</p>
+
+  <div class="callout gold-call">
+    <strong>Before you open any tool:</strong> make sure you have your notes from Phase 2 ready, your action photo saved, and at least one slow-motion YouTube link you can reference. You'll be pulling from those as you build.
+  </div>
+
+  <!-- CANVA -->
+  <div class="tool-section" id="canva" style="margin-top:1.5rem;">
+    <div class="tool-header" onclick="toggleTool('canva-steps','canva-chev')">
+      <div>
+        <div class="tool-header-name">Canva</div>
+        <div class="tool-header-url"><a href="https://canva.com" target="_blank" rel="noopener" onclick="event.stopPropagation()">canva.com</a> — free presentation builder</div>
+      </div>
+      <div class="tool-chevron" id="canva-chev">▼</div>
+    </div>
+    <div class="tool-steps" id="canva-steps">
+
+      <div class="tool-step">
+        <div class="tool-step-n">1</div>
+        <div class="tool-step-body">
+          <strong>Create a free account.</strong> Go to <a href="https://canva.com" target="_blank" rel="noopener">canva.com</a> and click <strong>Sign up</strong>. Choose <strong>"Sign up with Google"</strong> and use your school email (or personal Gmail). The free plan has everything you need — don't pay for anything.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">2</div>
+        <div class="tool-step-body">
+          <strong>Start a new presentation.</strong> On your Canva home page, click <strong>+ Create a design</strong> → <strong>Presentation (16:9)</strong>. This gives you a widescreen slide format that's perfect for sharing on Zoom.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">3</div>
+        <div class="tool-step-body">
+          <strong>Choose a template (optional but recommended).</strong> On the left panel, click <strong>Templates</strong> and search for <strong>"science"</strong> or <strong>"sport"</strong>. Pick one that looks clean and readable — dark backgrounds work great. Apply it to all slides. You can customize every color and font after.
+          <div class="tool-note"><strong>Tip:</strong> Don't spend more than 10 minutes picking a template. Any clean one works. The content is what matters.</div>
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">4</div>
+        <div class="tool-step-body">
+          <strong>Build your slide outline.</strong> You need at least 6 slides — one per requirement plus a title slide. Create them now with just a title on each one, then fill them in:
+          <ul style="margin-top:0.4rem;padding-left:1.1rem;color:var(--ink2);font-size:0.84rem;">
+            <li>Slide 1 — Title: "The Physics of [Your Movement]" + your name</li>
+            <li>Slide 2 — What is this movement? (brief intro + your photo)</li>
+            <li>Slide 3 — The Forces</li>
+            <li>Slide 4 — The Motion (phases + velocity/acceleration)</li>
+            <li>Slide 5 — Simple Machine: The Lever</li>
+            <li>Slide 6 — Real-World Connection</li>
+            <li>Slide 7 — Your labeled force diagram</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">5</div>
+        <div class="tool-step-body">
+          <strong>Upload your action photo and annotate it.</strong> On your force diagram slide, click <strong>Uploads</strong> (left panel) → <strong>Upload files</strong> → choose your saved photo. Drag it onto the slide. Then use <strong>Elements → Lines</strong> to draw arrows showing forces. Click a line, choose the arrow style. Use <strong>Text</strong> to label each arrow (Gravity, Muscle Force, etc.).
+          <div class="tool-note"><strong>Color tip:</strong> Make each force arrow a different color — gravity in blue, muscle force in red, friction in yellow. It makes the diagram much easier to read.</div>
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">6</div>
+        <div class="tool-step-body">
+          <strong>Fill in each slide with your Phase 2 notes.</strong> Keep text short — 3 to 5 bullet points per slide is plenty. Use large font (at least 20pt for body text). Let the visuals do the heavy lifting — a diagram or image on every slide is the goal.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">7</div>
+        <div class="tool-step-body">
+          <strong>Present from Canva on Zoom.</strong> When it's time to present, open your Canva presentation in your browser. Click the <strong>Present</strong> button (top right) → <strong>Present</strong>. Then on Zoom, click <strong>Share Screen</strong> and choose the browser window with your Canva presentation. Use the arrow keys or click to advance slides.
+          <div class="tool-note"><strong>Alternative:</strong> You can also download as a PowerPoint (.pptx) or PDF and open it in full-screen mode to present — whatever feels more comfortable.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PIXTON -->
+  <div class="tool-section" id="pixton" style="margin-top:0.75rem;">
+    <div class="tool-header" onclick="toggleTool('pixton-steps','pixton-chev')">
+      <div>
+        <div class="tool-header-name">Pixton</div>
+        <div class="tool-header-url"><a href="https://pixton.com" target="_blank" rel="noopener" onclick="event.stopPropagation()">pixton.com</a> — comic strip / graphic novel creator</div>
+      </div>
+      <div class="tool-chevron" id="pixton-chev">▼</div>
+    </div>
+    <div class="tool-steps" id="pixton-steps">
+
+      <div class="tool-step">
+        <div class="tool-step-n">1</div>
+        <div class="tool-step-body">
+          <strong>Create a free account.</strong> Go to <a href="https://pixton.com" target="_blank" rel="noopener">pixton.com</a> and click <strong>Sign Up Free</strong>. Choose <strong>Student</strong> as your role. Sign up with Google or your email. The free plan lets you build and export comics — that's all you need.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">2</div>
+        <div class="tool-step-body">
+          <strong>Start a new comic.</strong> From your dashboard, click <strong>+ New Comic</strong>. Choose a <strong>multi-panel</strong> layout. A good structure for this project is <strong>6–8 panels</strong> across 1–2 pages.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">3</div>
+        <div class="tool-step-body">
+          <strong>Plan your panels before building them.</strong> Each panel = one moment in the story. Here's a suggested panel plan:
+          <ul style="margin-top:0.4rem;padding-left:1.1rem;color:var(--ink2);font-size:0.84rem;">
+            <li>Panel 1 — Introduce the movement and the athlete (title panel)</li>
+            <li>Panel 2 — The wind-up / approach phase (what's moving, what forces start)</li>
+            <li>Panel 3 — The moment of contact (force arrows labeled)</li>
+            <li>Panel 4 — The follow-through or flight of the ball (velocity, deceleration)</li>
+            <li>Panel 5 — The lever zoomed in (joint = fulcrum, label the parts)</li>
+            <li>Panel 6 — The real-world connection (a "coach tip" speech bubble)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">4</div>
+        <div class="tool-step-body">
+          <strong>Build each panel.</strong> For each panel, use the left sidebar to pick a <strong>background</strong> (gym, field, court), add <strong>characters</strong> in the right pose, and add <strong>speech bubbles or caption boxes</strong> for your physics explanations. You can pose the character's arms and legs by clicking on joints.
+          <div class="tool-note"><strong>Force arrows in Pixton:</strong> Use the <strong>Props → Shapes</strong> menu to find arrow shapes. Place them on the character's body or the ball to show force direction. Add a text label next to each arrow.</div>
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">5</div>
+        <div class="tool-step-body">
+          <strong>Write your physics in the caption boxes.</strong> Every panel should have a caption that explains the physics happening in that frame — not just what the character is doing. Keep it short: 1–3 sentences per panel. The caption + the image together tell the full story.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">6</div>
+        <div class="tool-step-body">
+          <strong>Export and present on Zoom.</strong> When finished, click <strong>Share / Export</strong> → export as a <strong>PDF or image</strong>. On Zoom, share your screen and open the file. Walk through each panel one at a time, explaining what's happening. Take your time — a great comic can easily fill 5–8 minutes of narration.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CAPCUT -->
+  <div class="tool-section" id="capcut" style="margin-top:0.75rem;">
+    <div class="tool-header" onclick="toggleTool('capcut-steps','capcut-chev')">
+      <div>
+        <div class="tool-header-name">CapCut</div>
+        <div class="tool-header-url"><a href="https://capcut.com" target="_blank" rel="noopener" onclick="event.stopPropagation()">capcut.com</a> — free video editor (browser or phone)</div>
+      </div>
+      <div class="tool-chevron" id="capcut-chev">▼</div>
+    </div>
+    <div class="tool-steps" id="capcut-steps">
+
+      <div class="tool-step">
+        <div class="tool-step-n">1</div>
+        <div class="tool-step-body">
+          <strong>Create a free account.</strong> Go to <a href="https://capcut.com" target="_blank" rel="noopener">capcut.com</a> and sign up free with Google. You can also download the CapCut app on your phone — it's the same tool, free on iOS. No paid plan needed.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">2</div>
+        <div class="tool-step-body">
+          <strong>Record your intro on your phone or computer.</strong> Open your camera and record a 30–60 second intro where you introduce your movement and yourself. Keep it simple — just talk naturally. You can re-record as many times as you want. This becomes the first clip in your video.
+          <div class="tool-note"><strong>No camera?</strong> You can skip this and do a voice-only narration over images and clips instead — just as effective.</div>
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">3</div>
+        <div class="tool-step-body">
+          <strong>Find your slow-motion clip.</strong> Find the best slow-motion YouTube video of your movement. On your phone, you can use a free screen recorder (built into iPhone: swipe down from top-right corner → Screen Record button) to record the YouTube clip while it plays. On a computer, use the built-in screen recorder (Windows: Win+G, Mac: Shift+Cmd+5). Save a 10–20 second clip of the key moment.
+          <div class="tool-note"><strong>Alternative:</strong> Download a free clip from <a href="https://pixabay.com/videos/" target="_blank" rel="noopener">Pixabay Videos</a> — search "volleyball" or "soccer" for free licensed sports clips.</div>
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">4</div>
+        <div class="tool-step-body">
+          <strong>Start a new project in CapCut.</strong> Click <strong>+ New Project</strong>. Upload your intro recording and your slow-motion clip. Drag them into the timeline in order: intro first, then slow-motion clip.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">5</div>
+        <div class="tool-step-body">
+          <strong>Add text labels over the slow-motion clip.</strong> Click on your slow-motion clip in the timeline. Click <strong>Text → Add Text</strong>. Type a force label (e.g., "MUSCLE FORCE →"). Position it over the relevant body part. Add one label per force. This is your digital force diagram — built right into the video.
+          <div class="tool-note"><strong>Freeze frame tip:</strong> To pause the video on the exact moment of contact, right-click the clip → <strong>Freeze frame</strong>. This holds one frame still for 2–3 seconds so you have time to explain what's happening.</div>
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">6</div>
+        <div class="tool-step-body">
+          <strong>Record a voiceover for each section.</strong> Click <strong>Audio → Voiceover</strong> in CapCut. Record yourself narrating over each clip — explaining the forces, the phases of motion, the lever in the body, and your real-world connection. Aim for 5–8 minutes total narration.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">7</div>
+        <div class="tool-step-body">
+          <strong>Export and present.</strong> Click <strong>Export</strong> → choose 1080p → Export. The video downloads to your device with no watermark on the free plan. On Zoom, click <strong>Share Screen → Share computer sound</strong> (important — so your class can hear the audio), then play the video full screen.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- IMOVIE -->
+  <div class="tool-section" id="imovie" style="margin-top:0.75rem;">
+    <div class="tool-header" onclick="toggleTool('imovie-steps','imovie-chev')">
+      <div>
+        <div class="tool-header-name">iMovie</div>
+        <div class="tool-header-url">Free on iPhone and Mac — already installed</div>
+      </div>
+      <div class="tool-chevron" id="imovie-chev">▼</div>
+    </div>
+    <div class="tool-steps" id="imovie-steps">
+
+      <div class="tool-step">
+        <div class="tool-step-n">1</div>
+        <div class="tool-step-body">
+          <strong>Open iMovie on your iPhone or Mac.</strong> It comes pre-installed — search for it in your apps. Tap <strong>+ Create Project → Movie</strong>. This gives you a full timeline editor.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">2</div>
+        <div class="tool-step-body">
+          <strong>Gather your clips.</strong> You'll need: a recording of yourself introducing the movement (use your iPhone camera), and a slow-motion clip of the movement (screen record from YouTube, or use footage from your own games if you have it). Import these into your iPhone's Camera Roll first, then iMovie can access them.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">3</div>
+        <div class="tool-step-body">
+          <strong>Add clips to the timeline.</strong> Tap the <strong>+</strong> button in iMovie to browse your Camera Roll. Add your intro clip first, then your slow-motion footage. Drag clips to reorder them. Trim clips by dragging the yellow handles at the start and end of each clip.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">4</div>
+        <div class="tool-step-body">
+          <strong>Add title cards between sections.</strong> Tap a clip, then tap the <strong>T</strong> (title) button. Choose a simple title style and type your section heading (e.g., "THE FORCES" or "THE LEVER"). These act like slide titles between your video sections — they help organize your presentation.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">5</div>
+        <div class="tool-step-body">
+          <strong>Add photos of your force diagram.</strong> Take a photo of your hand-drawn force diagram sketch (or screenshot your digital one). Add it to the timeline like a clip — iMovie will hold it as a still image for however long you want. This is your labeled force diagram slide.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">6</div>
+        <div class="tool-step-body">
+          <strong>Record a voiceover.</strong> Tap the <strong>microphone icon</strong> in iMovie while the timeline is paused at the section you want to narrate. Tap Record and talk through that section. iMovie records your voice over the video. Do this section by section.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">7</div>
+        <div class="tool-step-body">
+          <strong>Export and present.</strong> Tap the <strong>Share button</strong> (box with arrow) → <strong>Save Video</strong> → choose <strong>HD 1080p</strong>. The video saves to your Camera Roll. On Zoom from your laptop, share your screen, open the video in QuickTime or Photos, and play it full screen. Make sure <strong>"Share computer sound"</strong> is checked in Zoom so your class hears the audio.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TINKERCAD -->
+  <div class="tool-section" id="tinkercad" style="margin-top:0.75rem;">
+    <div class="tool-header" onclick="toggleTool('tinkercad-steps','tinkercad-chev')">
+      <div>
+        <div class="tool-header-name">TinkerCAD</div>
+        <div class="tool-header-url"><a href="https://tinkercad.com" target="_blank" rel="noopener" onclick="event.stopPropagation()">tinkercad.com</a> — free 3D model builder</div>
+      </div>
+      <div class="tool-chevron" id="tinkercad-chev">▼</div>
+    </div>
+    <div class="tool-steps" id="tinkercad-steps">
+
+      <div class="tool-step">
+        <div class="tool-step-n">1</div>
+        <div class="tool-step-body">
+          <strong>Create a free account.</strong> Go to <a href="https://tinkercad.com" target="_blank" rel="noopener">tinkercad.com</a> → click <strong>Sign Up</strong> → choose <strong>Student</strong> → sign in with Google. Free, no credit card.
+          <div class="tool-note"><strong>Start with the tutorial:</strong> TinkerCAD has a built-in tutorial that takes about 15 minutes. Do it before starting your project — it'll save you a lot of frustration.</div>
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">2</div>
+        <div class="tool-step-body">
+          <strong>Plan what you're modeling.</strong> TinkerCAD works best for the lever section of your project. You're going to build a simplified 3D model showing:
+          <ul style="margin-top:0.4rem;padding-left:1.1rem;color:var(--ink2);font-size:0.84rem;">
+            <li>The lever arm (a long cylinder or box representing the bone)</li>
+            <li>The fulcrum (a sphere or wedge representing the joint)</li>
+            <li>Labels for Effort Force and Load at each end</li>
+          </ul>
+          You'll pair this model with Canva or Google Slides for the other four requirements — TinkerCAD alone is hard to narrate a full 5-minute presentation from.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">3</div>
+        <div class="tool-step-body">
+          <strong>Create a new design.</strong> From your TinkerCAD dashboard, click <strong>+ New Design</strong>. The workspace opens with a blue grid. This is your canvas.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">4</div>
+        <div class="tool-step-body">
+          <strong>Build your lever model.</strong>
+          <ul style="margin-top:0.4rem;padding-left:1.1rem;color:var(--ink2);font-size:0.84rem;">
+            <li style="margin-bottom:0.3rem;">Drag a <strong>Box</strong> from the right panel onto the grid — make it long and narrow (this is the lever arm / bone)</li>
+            <li style="margin-bottom:0.3rem;">Drag a <strong>Sphere</strong> and position it under the lever arm near the center or one side (this is the fulcrum / joint)</li>
+            <li style="margin-bottom:0.3rem;">Drag a <strong>Text</strong> shape (under "Shape Generators → All") and type "EFFORT" — position it at one end of the lever</li>
+            <li>Add another Text shape: "LOAD" — at the other end</li>
+          </ul>
+          Color each part differently: select a shape, click <strong>Solid</strong> at the top, pick a color. Use red for effort, blue for load, gray for the lever arm.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">5</div>
+        <div class="tool-step-body">
+          <strong>Add an arrow to show force direction.</strong> Use a <strong>Cone</strong> shape from the right panel — lay it on its side to look like an arrow. Place it at the effort end, pointing in the direction the muscle pulls. This shows the direction of force visually in 3D.
+        </div>
+      </div>
+
+      <div class="tool-step">
+        <div class="tool-step-n">6</div>
+        <div class="tool-step-body">
+          <strong>Present your model on Zoom.</strong> On Zoom, share your screen with TinkerCAD open. You can rotate the model in real time (hold right-click + drag) so your classmates can see it from different angles as you explain it. Walk through: "This sphere is the fulcrum — the shoulder joint. This end is where the muscles pull — the effort. This end is the hand that hits the ball — the load." Then switch to your Canva slides for the other requirements.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 4 — PRESENT -->
+<div class="section" id="present">
+  <div class="section-eye">PHASE 4 OF 4</div>
+  <h2>Practice &amp; Present</h2>
+
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Run through it out loud at least once</div>
+        <div class="step-desc">
+          Open your presentation and talk through it like you're presenting to the class — out loud, not just in your head. Time yourself. If it's under 4 minutes, you need more content. If it's over 10 minutes, pick the most important parts and tighten up. <strong>Target: 5–8 minutes.</strong>
+        </div>
+        <div class="step-tip">Your practice run will tell you which sections feel uncertain. If you stumble on something, that's a signal to revisit your Phase 2 notes and make sure you actually understand that part — not just that you have a slide about it.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Don't read from your slides</div>
+        <div class="step-desc">
+          Your slides are there to help your audience follow along — they're not a script. Know your content well enough to explain each section in your own words. If you need notes, that's fine — keep them in a separate document that you glance at. The goal is to sound like you understand this, because you do.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Set up Zoom correctly before you present</div>
+        <div class="step-desc">
+          Make sure these things are ready before you share your screen:
+          <ul style="margin-top:0.5rem;padding-left:1.2rem;color:var(--ink2);">
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;">Your presentation is open and on the first slide/panel/frame</li>
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;">If you're playing a video, check <strong>"Share computer sound"</strong> in Zoom's share screen menu</li>
+            <li style="margin-bottom:0.3rem;font-size:0.86rem;">Close any other browser tabs you don't want visible</li>
+            <li style="font-size:0.86rem;">Turn off notifications (iPhone: Do Not Disturb; Mac: Focus mode)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Be ready for one follow-up question</div>
+        <div class="step-desc">
+          After your presentation, Adam will ask you one question about your movement. It won't be a trick question — it'll be something like "why does that happen?" or "what would change if the athlete did it differently?" The best prep for this is to actually understand the physics, not just memorize the slides.
+        </div>
+        <div class="step-example"><strong>Example question you might get:</strong> "You said the arm acts as a lever — which class of lever is it? What would happen to the mechanical advantage if the arm were longer?"</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <span>The Machine Files · Case 10 How-To Guide · 8th Grade Physical Science · YSC Academy</span>
+  <a class="footer-back" href="https://yscabarney.github.io/MS_SCI_ADV_26/mach-3-physics-of-my-move.html">← Assignment &amp; Rubric</a>
+</footer>
+
+<script>
+function toggleTool(stepsId, chevId) {
+  const steps = document.getElementById(stepsId);
+  const chev  = document.getElementById(chevId);
+  const isOpen = steps.classList.contains('open');
+  steps.classList.toggle('open', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+}
+</script>
+</body>
+</html>
