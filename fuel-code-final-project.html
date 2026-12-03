@@ -161,13 +161,6 @@ svg .mono{font-family:'IBM Plex Mono',monospace}
 .tl .row.ci .when{color:var(--gold-ink)}
 @media(max-width:600px){.tl .row{grid-template-columns:1fr}}
 
-/* punnett */
-.punnett{display:grid;grid-template-columns:60px repeat(2,90px);grid-template-rows:50px repeat(2,70px);gap:4px;margin:12px 0}
-.punnett div{display:flex;align-items:center;justify-content:center;border-radius:10px;font-family:'IBM Plex Mono',monospace;font-size:1.3rem;font-weight:600}
-.punnett .hd{background:var(--purple-100);color:var(--purple)}
-.punnett .cell{background:var(--card);border:2px solid var(--purple)}
-.punnett .cell.dom{background:var(--purple);color:#fff}
-select{font-family:'IBM Plex Mono',monospace;font-size:1rem;padding:6px 10px;border-radius:8px;border:2px solid var(--purple);background:var(--card);color:var(--ink)}
 
 .award{text-align:center;padding:16px;border-radius:14px;background:var(--gold-100);border:2px solid var(--gold)}
 .award .em{font-size:2rem}
@@ -287,7 +280,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;text-align:center
       <div class="row ci"><div class="when">LAB WORKSHEET</div><div>Your worksheet complete (Q1–Q17 + photo log). <b>Each of you submits your own link in Canvas by end of Week 1.</b></div></div>
       <div class="row"><div class="when">WEEKEND</div><div>Family interviews 📞</div></div>
       <div class="row ci"><div class="when">CHECK-IN 2</div><div>Interview notes table + a rough pedigree sketch. <b>Start of Week 2.</b></div></div>
-      <div class="row"><div class="when">SESSION 3 · WK 2</div><div><b>Pedigree check</b> + Punnett squares together (nothing to turn in) + work time on your 4 slides.</div></div>
+      <div class="row"><div class="when">SESSION 3 · WK 2</div><div><b>Pedigree check</b> + work time on your 4 slides.</div></div>
       <div class="row ci"><div class="when">CHECK-IN 3</div><div>Draft of your 4 slides. <b>2 days before the Showcase.</b></div></div>
       <div class="row"><div class="when">SESSION 4 · WK 2</div><div>🏆 <b>Family Genetics Showcase</b>: 3–4 min presentations + 2-min Q&amp;A, then awards.</div></div>
     </div>
@@ -895,16 +888,6 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;text-align:center
       <li><label><input type="checkbox"><span><b>Slide 4 · My Fuel Code:</b> your family food quote + one question you're now curious about</span></label></li>
     </ul>
 
-    <h3>🧩 In class together (Session 3): Punnett squares</h3>
-    <p>We'll try this as a group. <b>Nothing to turn in.</b> It's a sneak peek at the genetics unit. Model trait: <b>F</b> = free earlobes, <b>f</b> = attached.</p>
-    <div class="card">
-      <label>Parent 1: <select id="p1"><option>FF</option><option selected>Ff</option><option>ff</option></select></label>
-      &nbsp;&nbsp;
-      <label>Parent 2: <select id="p2"><option>FF</option><option selected>Ff</option><option>ff</option></select></label>
-      <div class="punnett" id="punnett"></div>
-      <p id="punnettOut" style="font-weight:600"></p>
-    </div>
-    <div class="callout c-fun"><span class="tag">Mystery</span>Does your real family match the Punnett square? If not, that's because many traits involve <b>more than one gene</b>. That's exactly what we'll explore after break.</div>
   </section>
 
   <!-- GRADING -->
@@ -1035,20 +1018,6 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem;text-align:center
     d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.classList.toggle('flipped');}});
     vg.appendChild(d);
   });
-
-  // punnett
-  const p1=document.getElementById('p1'),p2=document.getElementById('p2'),pg=document.getElementById('punnett'),po=document.getElementById('punnettOut');
-  function sortG(g){return g[0]==='F'||g[1]!=='F'?g:g[1]+g[0];}
-  function drawP(){
-    const a=p1.value,b=p2.value;
-    pg.innerHTML='';
-    const add=(t,c)=>{const d=document.createElement('div');d.className=c;d.textContent=t;pg.appendChild(d);};
-    add('','');add(b[0],'hd');add(b[1],'hd');
-    let dom=0;
-    for(let i=0;i<2;i++){add(a[i],'hd');for(let j=0;j<2;j++){const g=sortG(a[i]+b[j]);const isD=g.includes('F');if(isD)dom++;add(g,'cell'+(isD?' dom':''));}}
-    po.textContent=`Free earlobes (shaded): ${dom*25}% · Attached: ${(4-dom)*25}%`;
-  }
-  p1.addEventListener('change',drawP);p2.addEventListener('change',drawP);drawP();
 
   // fermentation animation
   const cv=document.getElementById('fermCanvas'),ctx=cv.getContext('2d');
